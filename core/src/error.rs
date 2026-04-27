@@ -16,8 +16,12 @@ pub enum HarmonyError {
     Walkdir(#[from] walkdir::Error),
     #[error("required variable `{0}` is missing")]
     MissingVariable(String),
+    #[error("variable `{name}` has invalid type `{actual}`, expected `{expected}`")]
+    VariableType { name: String, expected: String, actual: String },
     #[error("variable `{name}` failed validation against regex `{pattern}`")]
     VariableValidation { name: String, pattern: String },
+    #[error("variable `{name}` must be one of {choices}")]
+    VariableChoice { name: String, choices: String },
     #[error("refusing to overwrite existing file without force: {0}")]
     OverwriteDenied(PathBuf),
     #[error("variables payload must be a JSON object")]

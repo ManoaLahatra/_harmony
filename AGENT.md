@@ -23,22 +23,28 @@ Harmony is a deterministic project generation ecosystem built around a Rust core
 - Added placeholder `api`, `web`, `templates`, and `docs` directories.
 - Replaced basic interpolation renderer with full **Tera** integration.
 - Implemented file path templating (paths are rendered via Tera).
-- Implemented variable validation with Regex in `template.json`.
+- Implemented variable validation with Regex, type checking, and allowed-choice checking in `template.json`.
 - Enhanced CLI with `list` and `vars` subcommands.
 - Improved CLI output with the `colored` crate and better formatting.
 - Added a functional `rust-cli` template in `templates/`.
 - Added `scripts` field to `template.json` for post-scaffold hook tracking.
+- Added manifest defaults, prompts, and choices for richer CLI input handling.
+- Added CLI variable resolution from `--vars`, repeated `--set key=value`, and interactive prompts with deterministic precedence.
+- Added local template resolution by path or template id.
+- Added conditional file skipping when a rendered template file resolves to empty content.
+- Added a `spring-boot-api` template covering env, application properties, CORS, security, authentication, JPA, and PostgreSQL scaffolding.
 
 ## In Progress
-- Finalizing CLI polish and core stability.
+- Finalizing CLI polish and template ergonomics.
 
 ## Queued
 - Implement the backend API crate (Axum + PostgreSQL).
 - Implement the web marketplace and builder UI (React + Vite).
 - Add automated execution for post-scaffold scripts in CLI (with user confirmation).
 - Add snapshot-style tests for generated outputs.
+- Add manifest-level conditional prompting so dependent variables are skipped automatically when a parent option is disabled.
 - Compile `core` to WebAssembly (WASM) for browser-side rendering.
 
 ## Notes
-- The CLI is now fully functional for local development and template usage.
+- The CLI now supports three input modes for template variables: JSON config, direct command-line overrides, and interactive prompting.
 - Post-scaffold scripts are defined in the manifest but not yet executed automatically by the CLI.

@@ -8,13 +8,24 @@
             "type": "string",
             "required": true,
             "regex": "^[a-z][a-z0-9_-]*$",
-            "description": "The name of your project (kebab-case)."
+            "description": "The name of your project (kebab-case).",
+            "prompt": "Project name",
+            "default": "demo-cli"
         },
         {
             "name": "author",
             "type": "string",
             "required": false,
-            "description": "The author of the project."
+            "description": "The author of the project.",
+            "prompt": "Author",
+            "default": "Unknown"
+        }
+    ],
+    "scripts": [
+        {
+            "name": "cargo-run",
+            "command": "cargo run",
+            "description": "Run the generated CLI locally."
         }
     ]
 }

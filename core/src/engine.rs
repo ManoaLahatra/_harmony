@@ -41,19 +41,14 @@ pub fn plan_generation(
     variables: Value,
     force: bool,
 ) -> Result<GenerationPlan, HarmonyError> {
-    let manifest_path = template_root.join("template.json");
     let files_root = template_root.join("files");
-
-    if !manifest_path.exists() {
-        return Err(HarmonyError::MissingManifest(manifest_path));
-    }
     if !files_root.is_dir() {
         return Err(HarmonyError::MissingFilesDirectory(files_root));
     }
 
-    let manifest: TemplateManifest = serde_json::from_str(&fs::read_to_string(&manifest_path)?)?;
+    let manifest = load_manifest(template_root)?;
     let normalized_vars = normalize_variables(variables)?;
-    validate_variables(&manifest.variables, &normalized_vars)?;
+    validate_variables_map(&manifest.variables, &normalized_vars)?;
 
     let mut tera = Tera::default();
     let mut context = Context::new();
@@ -84,12 +79,18 @@ pub fn plan_generation(
     let mut planned_files = Vec::with_capacity(template_files.len());
     for (source, template_name) in template_files {
         // Render path
-        let rendered_relative = Tera::one_off(&template_name, &context, true)?;
+        let rendered_relative = Tera::one_off(&template_name, &context, false)?;
+        if rendered_relative.trim().is_empty() {
+            continue;
+        }
         let relative_output = PathBuf::from(rendered_relative);
         let absolute_output = output_root.join(&relative_output);
 
         // Render content
         let rendered_contents = tera.render(&template_name, &context)?;
+        if rendered_contents.trim().is_empty() {
+            continue;
+        }
 
         let action = if absolute_output.exists() {
             if !force {
@@ -115,6 +116,16 @@ pub fn plan_generation(
     })
 }
 
+pub fn load_manifest(template_root: &Path) -> Result<TemplateManifest, HarmonyError> {
+    let manifest_path = template_root.join("template.json");
+    if !manifest_path.exists() {
+        return Err(HarmonyError::MissingManifest(manifest_path));
+    }
+
+    let manifest: TemplateManifest = serde_json::from_str(&fs::read_to_string(&manifest_path)?)?;
+    Ok(manifest)
+}
+
 pub fn apply_plan(plan: &GenerationPlan) -> Result<(), HarmonyError> {
     for file in &plan.files {
         if let Some(parent) = file.absolute_output.parent() {
@@ -134,13 +145,18 @@ fn normalize_variables(value: Value) -> Result<BTreeMap<String, Value>, HarmonyE
     Ok(object.into_iter().collect())
 }
 
-fn validate_variables(
+pub fn validate_variables_map(
     definitions: &[VariableDefinition],
     variables: &BTreeMap<String, Value>,
 ) -> Result<(), HarmonyError> {
     for definition in definitions {
         if definition.required && !variables.contains_key(&definition.name) {
             return Err(HarmonyError::MissingVariable(definition.name.clone()));
+        }
+
+        if let Some(value) = variables.get(&definition.name) {
+            validate_variable_type(definition, value)?;
+            validate_variable_choice(definition, value)?;
         }
 
         if let Some(pattern) = &definition.regex
@@ -163,12 +179,73 @@ fn validate_variables(
     Ok(())
 }
 
+fn validate_variable_type(
+    definition: &VariableDefinition,
+    value: &Value,
+) -> Result<(), HarmonyError> {
+    let valid = match definition.kind.as_str() {
+        "string" => value.is_string(),
+        "boolean" => value.is_boolean(),
+        "number" => value.is_number(),
+        _ => true,
+    };
+
+    if valid {
+        Ok(())
+    } else {
+        Err(HarmonyError::VariableType {
+            name: definition.name.clone(),
+            expected: definition.kind.clone(),
+            actual: json_type_name(value).to_string(),
+        })
+    }
+}
+
+fn validate_variable_choice(
+    definition: &VariableDefinition,
+    value: &Value,
+) -> Result<(), HarmonyError> {
+    if definition.choices.is_empty() || definition.choices.iter().any(|choice| choice == value) {
+        return Ok(());
+    }
+
+    let choices = definition
+        .choices
+        .iter()
+        .map(value_to_display)
+        .collect::<Vec<_>>()
+        .join(", ");
+
+    Err(HarmonyError::VariableChoice {
+        name: definition.name.clone(),
+        choices,
+    })
+}
+
 fn path_to_template_string(path: &Path) -> String {
     let segments: Vec<_> = path
         .components()
         .map(|component| component.as_os_str().to_string_lossy())
         .collect();
     segments.join("/")
+}
+
+fn json_type_name(value: &Value) -> &'static str {
+    match value {
+        Value::Null => "null",
+        Value::Bool(_) => "boolean",
+        Value::Number(_) => "number",
+        Value::String(_) => "string",
+        Value::Array(_) => "array",
+        Value::Object(_) => "object",
+    }
+}
+
+fn value_to_display(value: &Value) -> String {
+    match value {
+        Value::String(inner) => inner.clone(),
+        _ => value.to_string(),
+    }
 }
 
 #[cfg(test)]
@@ -265,6 +342,40 @@ mod tests {
 
         let result = plan_generation(template.path(), output.path(), json!({}), false);
         assert!(result.is_err());
+    }
+
+    #[test]
+    fn empty_rendered_files_are_skipped() {
+        let template = TestDir::new("skip_empty_template");
+        let output = TestDir::new("skip_empty_output");
+
+        fs::create_dir_all(template.path().join("files")).expect("template files");
+        fs::write(
+            template.path().join("template.json"),
+            r#"{
+                "id": "conditional",
+                "name": "Conditional",
+                "variables": [
+                    { "name": "enabled", "type": "boolean", "required": true }
+                ]
+            }"#,
+        )
+        .expect("manifest");
+        fs::write(
+            template.path().join("files/feature.txt"),
+            "{% if enabled %}feature on{% endif %}",
+        )
+        .expect("template file");
+
+        let plan = plan_generation(
+            template.path(),
+            output.path(),
+            json!({ "enabled": false }),
+            false,
+        )
+        .expect("plan");
+
+        assert!(plan.files.is_empty());
     }
 
     struct TestDir {

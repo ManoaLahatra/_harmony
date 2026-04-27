@@ -1,0 +1,164 @@
+{
+    "id": "spring-boot-api",
+    "name": "Spring Boot API",
+    "description": "A Spring Boot REST API starter with optional security, auth, env, CORS, JPA, and PostgreSQL support.",
+    "variables": [
+        {
+            "name": "project_name",
+            "type": "string",
+            "required": true,
+            "regex": "^[a-z][a-z0-9-]*$",
+            "description": "Maven artifact id and output directory name.",
+            "prompt": "Project name",
+            "default": "demo-api"
+        },
+        {
+            "name": "group_id",
+            "type": "string",
+            "required": true,
+            "regex": "^[a-z]+(\\.[a-z][a-z0-9]*)+$",
+            "description": "Java package group id.",
+            "prompt": "Group id",
+            "default": "com.example"
+        },
+        {
+            "name": "artifact_id",
+            "type": "string",
+            "required": true,
+            "regex": "^[a-z][a-z0-9-]*$",
+            "description": "Maven artifact id.",
+            "prompt": "Artifact id",
+            "default": "demo-api"
+        },
+        {
+            "name": "package_name",
+            "type": "string",
+            "required": true,
+            "regex": "^[a-z]+(\\.[a-z][a-z0-9]*)+$",
+            "description": "Root Java package.",
+            "prompt": "Package name",
+            "default": "com.example.demo"
+        },
+        {
+            "name": "package_path",
+            "type": "string",
+            "required": true,
+            "regex": "^[a-z]+(/[a-z][a-z0-9]*)*$",
+            "description": "Root Java package path.",
+            "prompt": "Package path",
+            "default": "com/example/demo"
+        },
+        {
+            "name": "java_version",
+            "type": "string",
+            "required": true,
+            "description": "Java version.",
+            "prompt": "Java version",
+            "default": "21",
+            "choices": ["17", "21"]
+        },
+        {
+            "name": "spring_boot_version",
+            "type": "string",
+            "required": true,
+            "description": "Spring Boot parent version.",
+            "prompt": "Spring Boot version",
+            "default": "3.3.2"
+        },
+        {
+            "name": "server_port",
+            "type": "number",
+            "required": true,
+            "description": "Application HTTP port.",
+            "prompt": "Server port",
+            "default": 8080
+        },
+        {
+            "name": "use_env_file",
+            "type": "boolean",
+            "required": true,
+            "description": "Generate a .env.example file.",
+            "prompt": "Generate .env.example",
+            "default": true
+        },
+        {
+            "name": "use_cors",
+            "type": "boolean",
+            "required": true,
+            "description": "Enable a CORS configuration bean.",
+            "prompt": "Enable CORS config",
+            "default": true
+        },
+        {
+            "name": "cors_allowed_origin",
+            "type": "string",
+            "required": false,
+            "description": "Single allowed origin when CORS is enabled.",
+            "prompt": "CORS allowed origin",
+            "default": "http://localhost:3000"
+        },
+        {
+            "name": "use_security",
+            "type": "boolean",
+            "required": true,
+            "description": "Include Spring Security dependency and config.",
+            "prompt": "Enable Spring Security",
+            "default": true
+        },
+        {
+            "name": "use_authentication",
+            "type": "boolean",
+            "required": true,
+            "description": "Generate a basic authentication controller and token service placeholders.",
+            "prompt": "Generate authentication scaffolding",
+            "default": true
+        },
+        {
+            "name": "use_jpa",
+            "type": "boolean",
+            "required": true,
+            "description": "Include Spring Data JPA and entity scaffolding.",
+            "prompt": "Enable JPA",
+            "default": true
+        },
+        {
+            "name": "use_postgres",
+            "type": "boolean",
+            "required": true,
+            "description": "Configure PostgreSQL datasource and Docker Compose sample.",
+            "prompt": "Use PostgreSQL",
+            "default": true
+        },
+        {
+            "name": "database_name",
+            "type": "string",
+            "required": false,
+            "description": "Database name when PostgreSQL is enabled.",
+            "prompt": "Database name",
+            "default": "appdb"
+        },
+        {
+            "name": "database_username",
+            "type": "string",
+            "required": false,
+            "description": "Database username when PostgreSQL is enabled.",
+            "prompt": "Database username",
+            "default": "postgres"
+        },
+        {
+            "name": "database_password",
+            "type": "string",
+            "required": false,
+            "description": "Database password when PostgreSQL is enabled.",
+            "prompt": "Database password",
+            "default": "postgres"
+        }
+    ],
+    "scripts": [
+        {
+            "name": "maven-test",
+            "command": "./mvnw test",
+            "description": "Run the generated project tests."
+        }
+    ]
+}
