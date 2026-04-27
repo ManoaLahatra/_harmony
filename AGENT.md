@@ -33,18 +33,24 @@ Harmony is a deterministic project generation ecosystem built around a Rust core
 - Added local template resolution by path or template id.
 - Added conditional file skipping when a rendered template file resolves to empty content.
 - Added a `spring-boot-api` template covering env, application properties, CORS, security, authentication, JPA, and PostgreSQL scaffolding.
+- Added manifest-level conditional prompting through `when` rules so dependent variables are skipped automatically.
+- Refactored the CLI and core into smaller modules so implementation files stay below the 150-line guideline.
+- Added interactive template selection when `--interactive` is used without `--template`.
+- Added optional Spring Initializr upstream fetching before template application.
+- Added upstream metadata in the Spring Boot template so Harmony can fetch a Spring starter and then overlay project-specific files.
 
 ## In Progress
-- Finalizing CLI polish and template ergonomics.
+- Finalizing Spring template ergonomics and upstream integration behavior.
 
 ## Queued
 - Implement the backend API crate (Axum + PostgreSQL).
 - Implement the web marketplace and builder UI (React + Vite).
 - Add automated execution for post-scaffold scripts in CLI (with user confirmation).
 - Add snapshot-style tests for generated outputs.
-- Add manifest-level conditional prompting so dependent variables are skipped automatically when a parent option is disabled.
 - Compile `core` to WebAssembly (WASM) for browser-side rendering.
+- Add richer patch/merge behavior for upstream-generated files so overlays can avoid full-file replacement for `pom.xml` and `application.properties`.
 
 ## Notes
 - The CLI now supports three input modes for template variables: JSON config, direct command-line overrides, and interactive prompting.
+- The CLI can also select a local template interactively and optionally fetch a Spring Initializr base project before applying a Harmony overlay.
 - Post-scaffold scripts are defined in the manifest but not yet executed automatically by the CLI.

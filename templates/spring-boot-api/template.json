@@ -95,7 +95,11 @@
             "required": false,
             "description": "Single allowed origin when CORS is enabled.",
             "prompt": "CORS allowed origin",
-            "default": "http://localhost:3000"
+            "default": "http://localhost:3000",
+            "when": {
+                "variable": "use_cors",
+                "equals": true
+            }
         },
         {
             "name": "use_security",
@@ -111,7 +115,11 @@
             "required": true,
             "description": "Generate a basic authentication controller and token service placeholders.",
             "prompt": "Generate authentication scaffolding",
-            "default": true
+            "default": true,
+            "when": {
+                "variable": "use_security",
+                "equals": true
+            }
         },
         {
             "name": "use_jpa",
@@ -135,7 +143,11 @@
             "required": false,
             "description": "Database name when PostgreSQL is enabled.",
             "prompt": "Database name",
-            "default": "appdb"
+            "default": "appdb",
+            "when": {
+                "variable": "use_postgres",
+                "equals": true
+            }
         },
         {
             "name": "database_username",
@@ -143,7 +155,11 @@
             "required": false,
             "description": "Database username when PostgreSQL is enabled.",
             "prompt": "Database username",
-            "default": "postgres"
+            "default": "postgres",
+            "when": {
+                "variable": "use_postgres",
+                "equals": true
+            }
         },
         {
             "name": "database_password",
@@ -151,9 +167,41 @@
             "required": false,
             "description": "Database password when PostgreSQL is enabled.",
             "prompt": "Database password",
-            "default": "postgres"
+            "default": "postgres",
+            "when": {
+                "variable": "use_postgres",
+                "equals": true
+            }
         }
     ],
+    "upstream": {
+        "kind": "spring-initializr",
+        "base_url": "https://start.spring.io",
+        "project_type": "maven-project",
+        "language": "java",
+        "packaging": "jar",
+        "dependencies": [
+            "web",
+            "validation"
+        ],
+        "conditional_dependencies": [
+            {
+                "variable": "use_security",
+                "equals": true,
+                "dependency": "security"
+            },
+            {
+                "variable": "use_jpa",
+                "equals": true,
+                "dependency": "data-jpa"
+            },
+            {
+                "variable": "use_postgres",
+                "equals": true,
+                "dependency": "postgresql"
+            }
+        ]
+    },
     "scripts": [
         {
             "name": "maven-test",

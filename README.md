@@ -3,7 +3,7 @@
 Harmony is a deterministic project generation ecosystem intended to replace older scaffolding tools with a Rust-based engine, a CLI, and a template marketplace.
 
 ## Status
-The repository now contains a usable local scaffolding flow: deterministic generation in Rust, Tera-based templating, and a CLI that can resolve variables from interactive prompts, JSON config, or direct command-line overrides.
+The repository now contains a usable local scaffolding flow: deterministic generation in Rust, Tera-based templating, conditional prompting, interactive template selection, and a CLI that can resolve variables from prompts, JSON config, or direct command-line overrides. The Spring Boot template can optionally fetch a base project from Spring Initializr before Harmony applies its overlay.
 
 ## Planned Structure
 ```text
@@ -28,13 +28,17 @@ harmony/
 - Added variable resolution precedence across `--vars`, repeated `--set key=value`, and `--interactive`.
 - Added local template lookup by template id.
 - Added a `spring-boot-api` template with optional security, authentication, env, CORS, JPA, and PostgreSQL scaffolding.
+- Added manifest-level conditional prompting via `when`.
+- Added interactive template selection when no template is specified in `--interactive` mode.
+- Added Spring Initializr upstream fetching for templates that declare an upstream source.
+- Split the CLI and core into smaller modules so the main implementation files stay within the line-length guideline.
 
 ## Queued
 - Add snapshot-oriented generator tests.
-- Add manifest-level conditional prompting for dependent variables.
 - Add optional execution of post-generation scripts with user confirmation.
 - Build the API crate.
 - Build the web marketplace.
+- Add merge/patch strategies for upstream-generated files to reduce full-file overwrites.
 
 ## Current CLI
 The current CLI supports three ways to provide template variables.
@@ -45,6 +49,7 @@ cargo run --offline -p harmony-cli -- vars --template spring-boot-api
 cargo run --offline -p harmony-cli -- plan --template spring-boot-api --output <target-dir> --vars <vars.json>
 cargo run --offline -p harmony-cli -- plan --template spring-boot-api --output <target-dir> --set project_name=acme-api --set package_name=com.acme.demo --set package_path=com/acme/demo --set group_id=com.acme
 cargo run --offline -p harmony-cli -- apply --template spring-boot-api --output <target-dir> --interactive
+cargo run --offline -p harmony-cli -- apply --template spring-boot-api --output <target-dir> --fetch-upstream --force --set project_name=acme-api --set artifact_id=acme-api --set group_id=com.acme --set package_name=com.acme.demo --set package_path=com/acme/demo
 ```
 
 Resolution order is deterministic:
@@ -53,6 +58,8 @@ Resolution order is deterministic:
 3. Each `--set key=value` overrides the current value.
 4. `--interactive` prompts for final values and can override previous ones.
 
+When `--interactive` is used without `--template`, Harmony first lets you choose one of the local templates. Variables with a manifest `when` condition are only prompted when their parent option is enabled.
+
 ## Templates
 - `rust-cli`: minimal Rust CLI starter.
-- `spring-boot-api`: Spring Boot REST API starter with toggles for security, authentication, `.env.example`, CORS, JPA, and PostgreSQL.
+- `spring-boot-api`: Spring Boot REST API starter with toggles for security, authentication, `.env.example`, CORS, JPA, and PostgreSQL. It can also fetch a base project from Spring Initializr through `--fetch-upstream`.
