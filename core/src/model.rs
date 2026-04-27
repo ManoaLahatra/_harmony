@@ -1,5 +1,5 @@
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct TemplateManifest {
@@ -13,6 +13,8 @@ pub struct TemplateManifest {
     pub scripts: Vec<TemplateScript>,
     #[serde(default, alias = "upstream")]
     pub bootstrap: Option<TemplateBootstrap>,
+    #[serde(default)]
+    pub overlays: Vec<TemplateOverlay>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -51,48 +53,16 @@ pub struct VariableCondition {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(tag = "kind", rename_all = "kebab-case")]
-pub enum TemplateBootstrap {
-    SpringInitializr(SpringInitializrBootstrap),
-    Command(CommandBootstrap),
+pub struct TemplateBootstrap {
+    pub kind: String,
+    #[serde(flatten)]
+    pub options: Map<String, Value>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct SpringInitializrBootstrap {
+pub struct TemplateOverlay {
+    pub path: String,
+    pub strategy: String,
     #[serde(default)]
-    pub base_url: Option<String>,
-    #[serde(default)]
-    pub project_type: Option<String>,
-    #[serde(default)]
-    pub language: Option<String>,
-    #[serde(default)]
-    pub packaging: Option<String>,
-    #[serde(default)]
-    pub dependencies: Vec<String>,
-    #[serde(default)]
-    pub conditional_dependencies: Vec<ConditionalDependency>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct ConditionalDependency {
-    pub variable: String,
-    pub equals: Value,
-    pub dependency: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct CommandBootstrap {
-    pub program: String,
-    #[serde(default)]
-    pub args: Vec<String>,
-    #[serde(default)]
-    pub working_dir: Option<String>,
-    #[serde(default)]
-    pub environment: Vec<CommandEnvironmentEntry>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct CommandEnvironmentEntry {
-    pub name: String,
-    pub value: String,
+    pub source: Option<String>,
 }

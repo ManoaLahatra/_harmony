@@ -5,12 +5,35 @@ use std::{
 };
 
 use anyhow::{Context, Result, bail};
-use harmony_core::model::SpringInitializrBootstrap;
+use serde::Deserialize;
 use reqwest::blocking::Client;
 use serde_json::{Map, Value};
 use zip::ZipArchive;
 
 use super::context::{BootstrapPlan, SpringInitializrPlan};
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct SpringInitializrBootstrap {
+    #[serde(default)]
+    pub base_url: Option<String>,
+    #[serde(default)]
+    pub project_type: Option<String>,
+    #[serde(default)]
+    pub language: Option<String>,
+    #[serde(default)]
+    pub packaging: Option<String>,
+    #[serde(default)]
+    pub dependencies: Vec<String>,
+    #[serde(default)]
+    pub conditional_dependencies: Vec<ConditionalDependency>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ConditionalDependency {
+    pub variable: String,
+    pub equals: Value,
+    pub dependency: String,
+}
 
 pub fn plan(
     config: &SpringInitializrBootstrap,

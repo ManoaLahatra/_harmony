@@ -2,6 +2,7 @@ mod app;
 mod args;
 mod bootstrap;
 mod output;
+mod overlay;
 mod prompt;
 mod templates;
 mod values;

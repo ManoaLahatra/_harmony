@@ -490,6 +490,7 @@ dependencies = [
  "colored",
  "harmony-core",
  "reqwest",
+ "serde",
  "serde_json",
  "tera",
  "zip",

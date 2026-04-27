@@ -63,7 +63,7 @@
             "required": true,
             "description": "Spring Boot parent version.",
             "prompt": "Spring Boot version",
-            "default": "3.3.2"
+            "default": "3.5.14"
         },
         {
             "name": "server_port",
@@ -202,6 +202,20 @@
             }
         ]
     },
+    "overlays": [
+        {
+            "path": "src/main/java/{{ package_path }}/Application.java",
+            "strategy": "skip"
+        },
+        {
+            "path": "pom.xml",
+            "strategy": "preserve-existing"
+        },
+        {
+            "path": "src/main/resources/application.properties",
+            "strategy": "java-properties-merge"
+        }
+    ],
     "scripts": [
         {
             "name": "maven-test",

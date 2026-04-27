@@ -1,10 +1,27 @@
 use std::{fs, path::{Path, PathBuf}, process::{Command, Stdio}};
 
 use anyhow::{Context, Result, bail};
-use harmony_core::model::CommandBootstrap;
+use serde::Deserialize;
 use serde_json::{Map, Value};
 
 use super::context::{BootstrapPlan, CommandPlan, render_template};
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CommandBootstrap {
+    pub program: String,
+    #[serde(default)]
+    pub args: Vec<String>,
+    #[serde(default)]
+    pub working_dir: Option<String>,
+    #[serde(default)]
+    pub environment: Vec<CommandEnvironmentEntry>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct CommandEnvironmentEntry {
+    pub name: String,
+    pub value: String,
+}
 
 pub fn plan(config: &CommandBootstrap, values: &Map<String, Value>, output: &Path) -> Result<BootstrapPlan> {
     let working_dir = config

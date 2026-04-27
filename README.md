@@ -35,6 +35,8 @@ harmony/
 - Added command-based bootstrap support for generators such as Vite.
 - Split the CLI and core into smaller modules so the main implementation files stay within the line-length guideline.
 - Added a `react-vite` template that bootstraps through Vite and then applies a Harmony overlay.
+- Removed provider-specific bootstrap structs from the `core` manifest model so the `core` stays generic.
+- Added manifest-driven overlay strategies to avoid blunt overwrites on bootstrapped bases.
 
 ## Queued
 - Add snapshot-oriented generator tests.
@@ -43,6 +45,7 @@ harmony/
 - Build the web marketplace.
 - Add merge/patch strategies for upstream-generated files to reduce full-file overwrites.
 - Add bootstrap provider tests beyond the current end-to-end checks.
+- Add richer structural merge strategies for XML, JSON, and package manifests.
 
 ## Current CLI
 The current CLI supports three ways to provide template variables.
@@ -68,6 +71,11 @@ When `--interactive` is used without `--template`, Harmony first lets you choose
 Templates may also declare a bootstrap provider:
 - `spring-initializr`: download and extract a Spring starter zip before overlay.
 - `command`: run an external generator such as `npm create vite@latest` before overlay.
+
+Templates may also declare overlay rules for the bootstrapped base:
+- `skip`: do not project a Harmony file when the base generator already owns that concern.
+- `preserve-existing`: keep the bootstrapped file and suppress the Harmony overwrite.
+- `java-properties-merge`: merge generated properties into an existing `application.properties` style file.
 
 ## Templates
 - `rust-cli`: minimal Rust CLI starter.

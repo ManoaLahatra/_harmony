@@ -42,9 +42,13 @@ Harmony is a deterministic project generation ecosystem built around a Rust core
 - Added a `command` bootstrap provider for external generators such as Vite-based React apps.
 - Added a `react-vite` template that bootstraps via Vite and then applies a Harmony overlay.
 - Hardened Windows command bootstrap execution so `npm` and other shell-wrapped commands run through `cmd.exe` when needed.
+- Removed Spring-specific bootstrap structs from `core` so the manifest model stays provider-agnostic.
+- Added generic manifest-driven overlay strategies in the CLI for `skip`, `preserve-existing`, and `java-properties-merge`.
+- Fixed Spring Boot bootstrapped overlays so `pom.xml` is preserved, `application.properties` is merged, and the duplicate Harmony `Application.java` is skipped.
+- Added overlay tests for preserve, skip, and Java properties merge behavior.
 
 ## In Progress
-- Finalizing bootstrap provider ergonomics and overlay behavior across generated bases.
+- Finalizing bootstrap provider ergonomics and richer merge behavior across generated bases.
 
 ## Queued
 - Implement the backend API crate (Axum + PostgreSQL).
@@ -54,8 +58,10 @@ Harmony is a deterministic project generation ecosystem built around a Rust core
 - Compile `core` to WebAssembly (WASM) for browser-side rendering.
 - Add richer patch/merge behavior for upstream-generated files so overlays can avoid full-file replacement for `pom.xml` and `application.properties`.
 - Add bootstrap provider tests that cover command rendering and provider planning without relying only on end-to-end manual checks.
+- Add richer structural merge strategies for XML, JSON, and package manifests beyond the current preserve-or-properties merge set.
 
 ## Notes
 - The CLI now supports three input modes for template variables: JSON config, direct command-line overrides, and interactive prompting.
 - The CLI can also select a local template interactively and optionally bootstrap a base project through a provider before applying a Harmony overlay.
+- The `core` manifest model is now generic again: provider-specific bootstrap parsing and overlay execution live in the CLI layer.
 - Post-scaffold scripts are defined in the manifest but not yet executed automatically by the CLI.

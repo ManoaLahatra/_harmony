@@ -1,7 +1,7 @@
 use std::{fs, path::{Path, PathBuf}};
 
 use anyhow::{Context, Result, bail};
-use harmony_core::{TemplateManifest, load_manifest, model::TemplateBootstrap};
+use harmony_core::{TemplateManifest, load_manifest};
 
 #[derive(Debug, Clone)]
 pub struct TemplateSummary {
@@ -11,11 +11,11 @@ pub struct TemplateSummary {
 
 impl TemplateSummary {
     pub fn bootstrap_kind(&self) -> Option<&'static str> {
-        match self.manifest.bootstrap.as_ref() {
-            Some(TemplateBootstrap::SpringInitializr(_)) => Some("spring-initializr"),
-            Some(TemplateBootstrap::Command(_)) => Some("command"),
-            None => None,
-        }
+        self.manifest.bootstrap.as_ref().and_then(|bootstrap| match bootstrap.kind.as_str() {
+            "spring-initializr" => Some("spring-initializr"),
+            "command" => Some("command"),
+            _ => None,
+        })
     }
 }
 
