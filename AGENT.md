@@ -16,16 +16,22 @@ Harmony is a deterministic project generation ecosystem built around a Rust core
 
 ## Completed
 - Created `AGENT.md` to track implementation progress.
+- Added a Rust workspace with `core` and `cli` crates.
+- Implemented deterministic dry-run planning in `harmony-core`.
+- Implemented safe file application with overwrite protection.
+- Added core tests for rendering, applying, and overwrite refusal.
+- Added placeholder `api`, `web`, `templates`, and `docs` directories.
+- Kept the first renderer implementation offline-friendly by supporting the `{{ variable }}` Tera-style interpolation subset in both file paths and file contents.
 
 ## In Progress
-- Bootstrapping the repository structure and initial implementation.
+- Expanding template capabilities beyond basic interpolation.
 
 ## Queued
-- Create a Rust workspace with `core` and `cli` crates.
-- Implement deterministic dry-run planning and safe file generation.
-- Add test coverage for core planning and rendering logic.
-- Add placeholder `api`, `web`, `templates`, and `docs` directories.
-- Document the project in `README.md`.
+- Expand `template.json` typing beyond basic string validation.
+- Add snapshot-style tests for generated outputs.
+- Replace the temporary interpolation-only renderer with full Tera integration once dependency resolution is stable in the environment.
+- Implement the backend API crate.
+- Implement the web marketplace and builder UI.
 
 ## Notes
 - The original project brief was provided in `Harmony.md`.
