@@ -31,6 +31,9 @@ Harmony is a deterministic project generation ecosystem built around a Rust core
     - Added a `confirm` prompt for user safety.
     - Integrated with `shlex` for robust command parsing.
     - Added platform-aware command building (handling `cmd.exe` on Windows).
+- **Implemented Remote Template Support**:
+    - Templates can now be fetched directly from Git URLs (HTTPS/SSH).
+    - Added `tempfile` integration for clean temporary storage of remote templates.
 - (External) Implemented Interactive and Config-driven generation.
 - (External) Implemented Spring Initializr bootstrap provider.
 - (External) Implemented Template Overlay system (Merge/Skip strategies).
@@ -41,9 +44,9 @@ Harmony is a deterministic project generation ecosystem built around a Rust core
 ## Queued
 - Implement the backend API crate (Axum + PostgreSQL).
 - Implement the web marketplace and builder UI (React + Vite).
-- Add remote template support (fetching from Git/URL).
 - Add snapshot-style tests for generated outputs.
 - Compile `core` to WebAssembly (WASM) for browser-side rendering.
 
 ## Notes
 - Harmony is now a mature CLI tool capable of interactive, deterministic, and safe project generation.
+- Users can now share templates via Git without requiring them to be part of the local `templates/` folder.
