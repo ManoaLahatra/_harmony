@@ -1,6 +1,6 @@
-mod engine;
+pub mod engine;
 mod error;
-mod model;
+pub mod model;
 
 pub use engine::{GenerationPlan, PlannedFile, WriteAction, apply_plan, plan_generation};
 pub use error::HarmonyError;

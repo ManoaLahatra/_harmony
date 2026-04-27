@@ -24,6 +24,6 @@ pub enum HarmonyError {
     VariablesMustBeObject,
     #[error("template file is not valid UTF-8: {0}")]
     NonUtf8Template(PathBuf),
-    #[error("template rendering failed: missing variable `{0}`")]
-    RenderMissingVariable(String),
+    #[error("template rendering failed: {0}")]
+    Tera(#[from] tera::Error),
 }

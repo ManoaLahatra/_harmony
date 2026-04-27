@@ -21,18 +21,24 @@ Harmony is a deterministic project generation ecosystem built around a Rust core
 - Implemented safe file application with overwrite protection.
 - Added core tests for rendering, applying, and overwrite refusal.
 - Added placeholder `api`, `web`, `templates`, and `docs` directories.
-- Kept the first renderer implementation offline-friendly by supporting the `{{ variable }}` Tera-style interpolation subset in both file paths and file contents.
+- Replaced basic interpolation renderer with full **Tera** integration.
+- Implemented file path templating (paths are rendered via Tera).
+- Implemented variable validation with Regex in `template.json`.
+- Enhanced CLI with `list` and `vars` subcommands.
+- Improved CLI output with the `colored` crate and better formatting.
+- Added a functional `rust-cli` template in `templates/`.
+- Added `scripts` field to `template.json` for post-scaffold hook tracking.
 
 ## In Progress
-- Expanding template capabilities beyond basic interpolation.
+- Finalizing CLI polish and core stability.
 
 ## Queued
-- Expand `template.json` typing beyond basic string validation.
+- Implement the backend API crate (Axum + PostgreSQL).
+- Implement the web marketplace and builder UI (React + Vite).
+- Add automated execution for post-scaffold scripts in CLI (with user confirmation).
 - Add snapshot-style tests for generated outputs.
-- Replace the temporary interpolation-only renderer with full Tera integration once dependency resolution is stable in the environment.
-- Implement the backend API crate.
-- Implement the web marketplace and builder UI.
+- Compile `core` to WebAssembly (WASM) for browser-side rendering.
 
 ## Notes
-- The original project brief was provided in `Harmony.md`.
-- `AGENT.md` did not exist initially, so this file is being introduced as the canonical progress log.
+- The CLI is now fully functional for local development and template usage.
+- Post-scaffold scripts are defined in the manifest but not yet executed automatically by the CLI.

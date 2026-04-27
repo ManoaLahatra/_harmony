@@ -1,0 +1,20 @@
+{
+    "id": "rust-cli",
+    "name": "Rust CLI Template",
+    "description": "A starter template for Rust CLI applications using Clap.",
+    "variables": [
+        {
+            "name": "project_name",
+            "type": "string",
+            "required": true,
+            "regex": "^[a-z][a-z0-9_-]*$",
+            "description": "The name of your project (kebab-case)."
+        },
+        {
+            "name": "author",
+            "type": "string",
+            "required": false,
+            "description": "The author of the project."
+        }
+    ]
+}

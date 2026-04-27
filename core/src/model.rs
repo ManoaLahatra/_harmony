@@ -8,6 +8,16 @@ pub struct TemplateManifest {
     pub description: String,
     #[serde(default)]
     pub variables: Vec<VariableDefinition>,
+    #[serde(default)]
+    pub scripts: Vec<TemplateScript>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct TemplateScript {
+    pub name: String,
+    pub command: String,
+    #[serde(default)]
+    pub description: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

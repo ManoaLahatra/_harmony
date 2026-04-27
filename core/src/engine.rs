@@ -6,6 +6,7 @@ use std::{
 
 use regex::Regex;
 use serde_json::Value;
+use tera::{Context, Tera};
 use walkdir::WalkDir;
 
 use crate::{
@@ -51,41 +52,44 @@ pub fn plan_generation(
     }
 
     let manifest: TemplateManifest = serde_json::from_str(&fs::read_to_string(&manifest_path)?)?;
-    let variables = normalize_variables(variables)?;
-    validate_variables(&manifest.variables, &variables)?;
+    let normalized_vars = normalize_variables(variables)?;
+    validate_variables(&manifest.variables, &normalized_vars)?;
+
+    let mut tera = Tera::default();
+    let mut context = Context::new();
+    for (key, val) in &normalized_vars {
+        context.insert(key, val);
+    }
 
     let mut template_files = Vec::new();
     for entry in WalkDir::new(&files_root) {
         let entry = entry?;
         if entry.file_type().is_file() {
-            template_files.push(entry.into_path());
+            let path = entry.into_path();
+            let relative_template = path
+                .strip_prefix(&files_root)
+                .expect("walked file must be under files root");
+            let template_name = path_to_template_string(relative_template);
+            
+            let bytes = fs::read(&path)?;
+            let contents = String::from_utf8(bytes).map_err(|_| HarmonyError::NonUtf8Template(path.clone()))?;
+            
+            tera.add_raw_template(&template_name, &contents)?;
+            template_files.push((path, template_name));
         }
     }
 
-    template_files.sort_by(|left, right| {
-        let left_rel = left
-            .strip_prefix(&files_root)
-            .map(path_to_template_string)
-            .unwrap_or_default();
-        let right_rel = right
-            .strip_prefix(&files_root)
-            .map(path_to_template_string)
-            .unwrap_or_default();
-        left_rel.cmp(&right_rel)
-    });
+    template_files.sort_by(|(_, left_name), (_, right_name)| left_name.cmp(right_name));
 
     let mut planned_files = Vec::with_capacity(template_files.len());
-    for source in template_files {
-        let relative_template = source
-            .strip_prefix(&files_root)
-            .expect("walked file must be under files root");
-        let rendered_relative = render_template(&path_to_template_string(relative_template), &variables)?;
+    for (source, template_name) in template_files {
+        // Render path
+        let rendered_relative = Tera::one_off(&template_name, &context, true)?;
         let relative_output = PathBuf::from(rendered_relative);
         let absolute_output = output_root.join(&relative_output);
 
-        let bytes = fs::read(&source)?;
-        let contents = String::from_utf8(bytes).map_err(|_| HarmonyError::NonUtf8Template(source.clone()))?;
-        let rendered_contents = render_template(&contents, &variables)?;
+        // Render content
+        let rendered_contents = tera.render(&template_name, &context)?;
 
         let action = if absolute_output.exists() {
             if !force {
@@ -165,42 +169,6 @@ fn path_to_template_string(path: &Path) -> String {
         .map(|component| component.as_os_str().to_string_lossy())
         .collect();
     segments.join("/")
-}
-
-fn render_template(
-    input: &str,
-    variables: &BTreeMap<String, Value>,
-) -> Result<String, HarmonyError> {
-    let pattern = Regex::new(r"\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}")
-        .map_err(|_| HarmonyError::RenderMissingVariable(String::from("invalid renderer regex")))?;
-
-    let mut rendered = String::with_capacity(input.len());
-    let mut last_index = 0usize;
-
-    for captures in pattern.captures_iter(input) {
-        let whole = captures.get(0).expect("whole match");
-        let name = captures.get(1).expect("variable name").as_str();
-        rendered.push_str(&input[last_index..whole.start()]);
-
-        let value = variables
-            .get(name)
-            .ok_or_else(|| HarmonyError::RenderMissingVariable(name.to_string()))?;
-        rendered.push_str(&render_value(value));
-        last_index = whole.end();
-    }
-
-    rendered.push_str(&input[last_index..]);
-    Ok(rendered)
-}
-
-fn render_value(value: &Value) -> String {
-    match value {
-        Value::String(inner) => inner.clone(),
-        Value::Bool(inner) => inner.to_string(),
-        Value::Number(inner) => inner.to_string(),
-        Value::Null => String::from("null"),
-        _ => value.to_string(),
-    }
 }
 
 #[cfg(test)]
