@@ -174,7 +174,7 @@
             }
         }
     ],
-    "upstream": {
+    "bootstrap": {
         "kind": "spring-initializr",
         "base_url": "https://start.spring.io",
         "project_type": "maven-project",

@@ -9,7 +9,7 @@ pub struct CommandInput {
     pub vars: Option<PathBuf>,
     pub force: bool,
     pub interactive: bool,
-    pub fetch_upstream: bool,
+    pub bootstrap_base: bool,
     pub set_values: Vec<String>,
 }
 
@@ -38,7 +38,7 @@ pub fn parse_input(matches: &ArgMatches) -> anyhow::Result<CommandInput> {
         vars: matches.get_one::<String>("vars").map(PathBuf::from),
         force: matches.get_flag("force"),
         interactive: matches.get_flag("interactive"),
-        fetch_upstream: matches.get_flag("fetch-upstream"),
+        bootstrap_base: matches.get_flag("bootstrap-base"),
         set_values: matches
             .get_many::<String>("set")
             .map(|values| values.cloned().collect())
@@ -54,7 +54,7 @@ fn command_spec(name: &'static str, about: &'static str) -> Command {
         .arg(vars_arg())
         .arg(set_arg())
         .arg(interactive_arg())
-        .arg(fetch_upstream_arg())
+        .arg(bootstrap_arg())
         .arg(force_arg())
 }
 
@@ -92,11 +92,12 @@ fn interactive_arg() -> Arg {
     Arg::new("interactive").short('i').long("interactive").action(ArgAction::SetTrue).help("Prompt for variables interactively")
 }
 
-fn fetch_upstream_arg() -> Arg {
-    Arg::new("fetch-upstream")
-        .long("fetch-upstream")
+fn bootstrap_arg() -> Arg {
+    Arg::new("bootstrap-base")
+        .long("bootstrap-base")
+        .alias("fetch-upstream")
         .action(ArgAction::SetTrue)
-        .help("Fetch an upstream starter project before applying the Harmony template")
+        .help("Run the template bootstrap provider before applying the Harmony overlay")
 }
 
 fn force_arg() -> Arg {

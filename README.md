@@ -3,7 +3,7 @@
 Harmony is a deterministic project generation ecosystem intended to replace older scaffolding tools with a Rust-based engine, a CLI, and a template marketplace.
 
 ## Status
-The repository now contains a usable local scaffolding flow: deterministic generation in Rust, Tera-based templating, conditional prompting, interactive template selection, and a CLI that can resolve variables from prompts, JSON config, or direct command-line overrides. The Spring Boot template can optionally fetch a base project from Spring Initializr before Harmony applies its overlay.
+The repository now contains a usable local scaffolding flow: deterministic generation in Rust, Tera-based templating, conditional prompting, interactive template selection, and a CLI that can resolve variables from prompts, JSON config, or direct command-line overrides. Templates can also declare a bootstrap provider so Harmony can prepare a base project before applying its overlay.
 
 ## Planned Structure
 ```text
@@ -30,8 +30,11 @@ harmony/
 - Added a `spring-boot-api` template with optional security, authentication, env, CORS, JPA, and PostgreSQL scaffolding.
 - Added manifest-level conditional prompting via `when`.
 - Added interactive template selection when no template is specified in `--interactive` mode.
-- Added Spring Initializr upstream fetching for templates that declare an upstream source.
+- Added a generic bootstrap provider model for templates.
+- Added Spring Initializr bootstrap support.
+- Added command-based bootstrap support for generators such as Vite.
 - Split the CLI and core into smaller modules so the main implementation files stay within the line-length guideline.
+- Added a `react-vite` template that bootstraps through Vite and then applies a Harmony overlay.
 
 ## Queued
 - Add snapshot-oriented generator tests.
@@ -39,6 +42,7 @@ harmony/
 - Build the API crate.
 - Build the web marketplace.
 - Add merge/patch strategies for upstream-generated files to reduce full-file overwrites.
+- Add bootstrap provider tests beyond the current end-to-end checks.
 
 ## Current CLI
 The current CLI supports three ways to provide template variables.
@@ -49,7 +53,8 @@ cargo run --offline -p harmony-cli -- vars --template spring-boot-api
 cargo run --offline -p harmony-cli -- plan --template spring-boot-api --output <target-dir> --vars <vars.json>
 cargo run --offline -p harmony-cli -- plan --template spring-boot-api --output <target-dir> --set project_name=acme-api --set package_name=com.acme.demo --set package_path=com/acme/demo --set group_id=com.acme
 cargo run --offline -p harmony-cli -- apply --template spring-boot-api --output <target-dir> --interactive
-cargo run --offline -p harmony-cli -- apply --template spring-boot-api --output <target-dir> --fetch-upstream --force --set project_name=acme-api --set artifact_id=acme-api --set group_id=com.acme --set package_name=com.acme.demo --set package_path=com/acme/demo
+cargo run --offline -p harmony-cli -- apply --template spring-boot-api --output <target-dir> --bootstrap-base --force --set project_name=acme-api --set artifact_id=acme-api --set group_id=com.acme --set package_name=com.acme.demo --set package_path=com/acme/demo
+cargo run --offline -p harmony-cli -- apply --template react-vite --output <target-dir> --bootstrap-base --force --set project_name=acme-web --set package_name=acme-web --set vite_template=react-ts
 ```
 
 Resolution order is deterministic:
@@ -60,6 +65,11 @@ Resolution order is deterministic:
 
 When `--interactive` is used without `--template`, Harmony first lets you choose one of the local templates. Variables with a manifest `when` condition are only prompted when their parent option is enabled.
 
+Templates may also declare a bootstrap provider:
+- `spring-initializr`: download and extract a Spring starter zip before overlay.
+- `command`: run an external generator such as `npm create vite@latest` before overlay.
+
 ## Templates
 - `rust-cli`: minimal Rust CLI starter.
-- `spring-boot-api`: Spring Boot REST API starter with toggles for security, authentication, `.env.example`, CORS, JPA, and PostgreSQL. It can also fetch a base project from Spring Initializr through `--fetch-upstream`.
+- `react-vite`: React starter bootstrapped through Vite and then enriched by Harmony files.
+- `spring-boot-api`: Spring Boot REST API starter with toggles for security, authentication, `.env.example`, CORS, JPA, and PostgreSQL. It can also bootstrap a base project from Spring Initializr through `--bootstrap-base`.

@@ -4,8 +4,8 @@ use serde_json::Value;
 
 use crate::{
     args::{build_command, parse_input},
+    bootstrap::{execute_bootstrap, plan_bootstrap},
     output::{plan_to_json, print_json, print_plan, print_templates},
-    spring::fetch_upstream_project,
     templates::{list_local_templates, resolve_template, resolve_template_path},
     values::{resolve_variables, stub_from_manifest},
 };
@@ -24,12 +24,13 @@ pub fn run() -> Result<()> {
 fn handle_plan(as_json: bool, input: crate::args::CommandInput) -> Result<()> {
     let template = resolve_template(input.template_ref.as_deref(), input.interactive)?;
     let variables = resolve_variables(&template.manifest, input.vars.as_deref(), &input.set_values, input.interactive)?;
+    let bootstrap = plan_bootstrap(template.manifest.bootstrap.as_ref(), &variables, &input.output)?;
     let plan = harmony_core::plan_generation(&template.path, &input.output, Value::Object(variables), input.force)?;
 
     if as_json {
-        print_json(&plan_to_json(&plan, input.fetch_upstream))
+        print_json(&plan_to_json(&plan, bootstrap.as_ref(), input.bootstrap_base))
     } else {
-        print_plan(&plan, input.fetch_upstream);
+        print_plan(&plan, bootstrap.as_ref(), input.bootstrap_base);
         Ok(())
     }
 }
@@ -37,15 +38,16 @@ fn handle_plan(as_json: bool, input: crate::args::CommandInput) -> Result<()> {
 fn handle_apply(input: crate::args::CommandInput) -> Result<()> {
     let template = resolve_template(input.template_ref.as_deref(), input.interactive)?;
     let variables = resolve_variables(&template.manifest, input.vars.as_deref(), &input.set_values, input.interactive)?;
+    let bootstrap = plan_bootstrap(template.manifest.bootstrap.as_ref(), &variables, &input.output)?;
 
-    if input.fetch_upstream {
-        let upstream = template.manifest.upstream.as_ref().context("template does not define an upstream source")?;
-        println!("\n{}", "Fetching upstream starter...".yellow().bold());
-        fetch_upstream_project(upstream, &variables, &input.output, input.force)?;
+    if input.bootstrap_base {
+        let bootstrap = bootstrap.as_ref().context("template does not define a bootstrap provider")?;
+        println!("\n{}", "Bootstrapping base project...".yellow().bold());
+        execute_bootstrap(bootstrap, input.force)?;
     }
 
     let plan = harmony_core::plan_generation(&template.path, &input.output, Value::Object(variables), input.force)?;
-    print_plan(&plan, input.fetch_upstream);
+    print_plan(&plan, bootstrap.as_ref(), input.bootstrap_base);
     println!("\n{}", "Applying plan...".yellow().bold());
     harmony_core::apply_plan(&plan)?;
     println!("{}", "Success: Project generated!".green().bold());

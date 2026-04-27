@@ -1,12 +1,22 @@
 use std::{fs, path::{Path, PathBuf}};
 
 use anyhow::{Context, Result, bail};
-use harmony_core::{TemplateManifest, load_manifest};
+use harmony_core::{TemplateManifest, load_manifest, model::TemplateBootstrap};
 
 #[derive(Debug, Clone)]
 pub struct TemplateSummary {
     pub manifest: TemplateManifest,
     pub path: PathBuf,
+}
+
+impl TemplateSummary {
+    pub fn bootstrap_kind(&self) -> Option<&'static str> {
+        match self.manifest.bootstrap.as_ref() {
+            Some(TemplateBootstrap::SpringInitializr(_)) => Some("spring-initializr"),
+            Some(TemplateBootstrap::Command(_)) => Some("command"),
+            None => None,
+        }
+    }
 }
 
 pub fn resolve_template(template_ref: Option<&str>, interactive: bool) -> Result<TemplateSummary> {

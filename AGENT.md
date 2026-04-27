@@ -38,9 +38,13 @@ Harmony is a deterministic project generation ecosystem built around a Rust core
 - Added interactive template selection when `--interactive` is used without `--template`.
 - Added optional Spring Initializr upstream fetching before template application.
 - Added upstream metadata in the Spring Boot template so Harmony can fetch a Spring starter and then overlay project-specific files.
+- Replaced the Spring-specific bootstrap wiring with a generic bootstrap provider model.
+- Added a `command` bootstrap provider for external generators such as Vite-based React apps.
+- Added a `react-vite` template that bootstraps via Vite and then applies a Harmony overlay.
+- Hardened Windows command bootstrap execution so `npm` and other shell-wrapped commands run through `cmd.exe` when needed.
 
 ## In Progress
-- Finalizing Spring template ergonomics and upstream integration behavior.
+- Finalizing bootstrap provider ergonomics and overlay behavior across generated bases.
 
 ## Queued
 - Implement the backend API crate (Axum + PostgreSQL).
@@ -49,8 +53,9 @@ Harmony is a deterministic project generation ecosystem built around a Rust core
 - Add snapshot-style tests for generated outputs.
 - Compile `core` to WebAssembly (WASM) for browser-side rendering.
 - Add richer patch/merge behavior for upstream-generated files so overlays can avoid full-file replacement for `pom.xml` and `application.properties`.
+- Add bootstrap provider tests that cover command rendering and provider planning without relying only on end-to-end manual checks.
 
 ## Notes
 - The CLI now supports three input modes for template variables: JSON config, direct command-line overrides, and interactive prompting.
-- The CLI can also select a local template interactively and optionally fetch a Spring Initializr base project before applying a Harmony overlay.
+- The CLI can also select a local template interactively and optionally bootstrap a base project through a provider before applying a Harmony overlay.
 - Post-scaffold scripts are defined in the manifest but not yet executed automatically by the CLI.

@@ -491,6 +491,7 @@ dependencies = [
  "harmony-core",
  "reqwest",
  "serde_json",
+ "tera",
  "zip",
 ]
 

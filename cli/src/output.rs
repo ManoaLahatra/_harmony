@@ -3,9 +3,10 @@ use colored::Colorize;
 use harmony_core::{GenerationPlan, WriteAction};
 use serde_json::Value;
 
+use crate::bootstrap::BootstrapPlan;
 use crate::templates::TemplateSummary;
 
-pub fn print_plan(plan: &GenerationPlan, fetch_upstream: bool) {
+pub fn print_plan(plan: &GenerationPlan, bootstrap: Option<&BootstrapPlan>, bootstrap_enabled: bool) {
     println!("\n{} {} ({})", "Template:".bright_blue().bold(), plan.manifest.name.bold(), plan.manifest.id.dimmed());
     if !plan.manifest.description.is_empty() {
         println!("{}\n", plan.manifest.description.italic());
@@ -19,16 +20,20 @@ pub fn print_plan(plan: &GenerationPlan, fetch_upstream: bool) {
         println!("  {:10} {}", action.bold(), path);
     }
 
-    if fetch_upstream && plan.manifest.upstream.is_some() {
-        println!("\n{}", "Upstream starter fetch is enabled for apply.".bright_blue().bold());
+    if let Some(bootstrap) = bootstrap {
+        println!("\n{} {}", "Bootstrap provider:".bright_blue().bold(), bootstrap_label(bootstrap));
+        if bootstrap_enabled {
+            println!("{}", "Bootstrap execution is enabled for apply.".dimmed());
+        }
     }
     print_scripts(plan);
 }
 
-pub fn plan_to_json(plan: &GenerationPlan, fetch_upstream: bool) -> Value {
+pub fn plan_to_json(plan: &GenerationPlan, bootstrap: Option<&BootstrapPlan>, bootstrap_enabled: bool) -> Value {
     serde_json::json!({
         "template": { "id": plan.manifest.id, "name": plan.manifest.name, "description": plan.manifest.description },
-        "fetch_upstream": fetch_upstream && plan.manifest.upstream.is_some(),
+        "bootstrap": bootstrap.map(bootstrap_to_json),
+        "bootstrap_enabled": bootstrap_enabled && bootstrap.is_some(),
         "files": plan.files.iter().map(|file| {
             serde_json::json!({
                 "relative_output": file.relative_output,
@@ -45,6 +50,9 @@ pub fn print_templates(templates: &[TemplateSummary]) {
         if !template.manifest.description.is_empty() {
             println!("  {}", template.manifest.description.italic());
         }
+        if let Some(kind) = template.bootstrap_kind() {
+            println!("  bootstrap: {}", kind);
+        }
         println!("  {}", template.path.display().to_string().dimmed());
     }
     println!();
@@ -53,6 +61,28 @@ pub fn print_templates(templates: &[TemplateSummary]) {
 pub fn print_json(value: &Value) -> Result<()> {
     println!("{}", serde_json::to_string_pretty(value)?);
     Ok(())
+}
+
+fn bootstrap_label(plan: &BootstrapPlan) -> &'static str {
+    match plan {
+        BootstrapPlan::SpringInitializr(_) => "spring-initializr",
+        BootstrapPlan::Command(_) => "command",
+    }
+}
+
+fn bootstrap_to_json(plan: &BootstrapPlan) -> Value {
+    match plan {
+        BootstrapPlan::SpringInitializr(spec) => serde_json::json!({
+            "kind": "spring-initializr",
+            "url": spec.url,
+        }),
+        BootstrapPlan::Command(spec) => serde_json::json!({
+            "kind": "command",
+            "program": spec.program,
+            "args": spec.args,
+            "working_dir": spec.working_dir,
+        }),
+    }
 }
 
 fn print_scripts(plan: &GenerationPlan) {

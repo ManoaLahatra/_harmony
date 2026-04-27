@@ -11,8 +11,8 @@ pub struct TemplateManifest {
     pub variables: Vec<VariableDefinition>,
     #[serde(default)]
     pub scripts: Vec<TemplateScript>,
-    #[serde(default)]
-    pub upstream: Option<TemplateUpstream>,
+    #[serde(default, alias = "upstream")]
+    pub bootstrap: Option<TemplateBootstrap>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -51,8 +51,14 @@ pub struct VariableCondition {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-pub struct TemplateUpstream {
-    pub kind: String,
+#[serde(tag = "kind", rename_all = "kebab-case")]
+pub enum TemplateBootstrap {
+    SpringInitializr(SpringInitializrBootstrap),
+    Command(CommandBootstrap),
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct SpringInitializrBootstrap {
     #[serde(default)]
     pub base_url: Option<String>,
     #[serde(default)]
@@ -72,4 +78,21 @@ pub struct ConditionalDependency {
     pub variable: String,
     pub equals: Value,
     pub dependency: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CommandBootstrap {
+    pub program: String,
+    #[serde(default)]
+    pub args: Vec<String>,
+    #[serde(default)]
+    pub working_dir: Option<String>,
+    #[serde(default)]
+    pub environment: Vec<CommandEnvironmentEntry>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct CommandEnvironmentEntry {
+    pub name: String,
+    pub value: String,
 }

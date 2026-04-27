@@ -1,0 +1,77 @@
+{
+    "id": "react-vite",
+    "name": "React Vite App",
+    "description": "A React starter based on Vite with an optional Harmony overlay.",
+    "variables": [
+        {
+            "name": "project_name",
+            "type": "string",
+            "required": true,
+            "regex": "^[a-z][a-z0-9-]*$",
+            "description": "The project directory and package name.",
+            "prompt": "Project name",
+            "default": "demo-web"
+        },
+        {
+            "name": "package_name",
+            "type": "string",
+            "required": true,
+            "regex": "^[a-z][a-z0-9-]*$",
+            "description": "The npm package name.",
+            "prompt": "Package name",
+            "default": "demo-web"
+        },
+        {
+            "name": "vite_template",
+            "type": "string",
+            "required": true,
+            "description": "The Vite starter template to generate.",
+            "prompt": "Vite template",
+            "default": "react-ts",
+            "choices": [
+                "react",
+                "react-ts"
+            ]
+        },
+        {
+            "name": "use_env_file",
+            "type": "boolean",
+            "required": true,
+            "description": "Generate a .env.example file.",
+            "prompt": "Generate .env.example",
+            "default": true
+        },
+        {
+            "name": "api_base_url",
+            "type": "string",
+            "required": false,
+            "description": "Frontend API base URL example value.",
+            "prompt": "API base URL",
+            "default": "http://localhost:8080/api",
+            "when": {
+                "variable": "use_env_file",
+                "equals": true
+            }
+        }
+    ],
+    "bootstrap": {
+        "kind": "command",
+        "program": "npm",
+        "args": [
+            "create",
+            "vite@latest",
+            "{{ output_name }}",
+            "--",
+            "--template",
+            "{{ vite_template }}"
+        ],
+        "working_dir": "{{ output_parent }}"
+    },
+    "scripts": [
+        {
+            "name": "npm-install",
+            "command": "npm install",
+            "description": "Install the generated frontend dependencies."
+        }
+    ]
+}
