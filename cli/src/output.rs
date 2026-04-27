@@ -97,5 +97,4 @@ fn print_scripts(plan: &GenerationPlan) {
             println!("    {}", script.description.italic());
         }
     }
-    println!("\n{}", "Note: Automated script execution is not yet supported in this version.".dimmed());
 }

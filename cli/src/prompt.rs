@@ -69,6 +69,17 @@ pub fn select_template(templates: &[TemplateSummary]) -> Result<TemplateSummary>
     templates.get(index.saturating_sub(1)).cloned().ok_or_else(|| anyhow::anyhow!("invalid template selection"))
 }
 
+pub fn confirm(message: &str) -> Result<bool> {
+    let mut stdout = io::stdout();
+    write!(stdout, "\n{message} [y/N]: ")?;
+    stdout.flush()?;
+
+    let mut raw = String::new();
+    io::stdin().read_line(&mut raw)?;
+    let input = raw.trim().to_lowercase();
+    Ok(input == "y" || input == "yes")
+}
+
 fn write_prompt(
     stdout: &mut io::Stdout,
     definition: &VariableDefinition,

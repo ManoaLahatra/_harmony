@@ -72,6 +72,9 @@ fn handle_apply(input: crate::args::CommandInput) -> Result<()> {
     println!("\n{}", "Applying plan...".yellow().bold());
     harmony_core::apply_plan(&plan)?;
     println!("{}", "Success: Project generated!".green().bold());
+    
+    crate::scripts::run_scripts(&plan, &input.output)?;
+    
     Ok(())
 }
 

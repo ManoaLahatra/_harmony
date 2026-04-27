@@ -4,6 +4,7 @@ mod bootstrap;
 mod output;
 mod overlay;
 mod prompt;
+mod scripts;
 mod templates;
 mod values;
 
